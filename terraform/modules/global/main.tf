@@ -10,11 +10,11 @@ terraform {
 # Route53 health check on primary
 resource "aws_route53_health_check" "primary" {
   fqdn              = var.primary_endpoint
-  port               = 443
-  type               = "HTTPS"
-  resource_path      = "/api/health"
-  failure_threshold  = 3
-  request_interval   = 10
+  port              = 443
+  type              = "HTTPS"
+  resource_path     = "/api/health"
+  failure_threshold = 3
+  request_interval  = 10
 
   tags = {
     Name = "${var.project}-primary-health"
@@ -37,7 +37,7 @@ resource "aws_route53_record" "primary" {
     type = "PRIMARY"
   }
 
-  set_identifier  = "primary"
+  set_identifier = "primary"
   health_check_id = aws_route53_health_check.primary.id
 }
 
