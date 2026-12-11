@@ -1,0 +1,28 @@
+apiVersion: velero.io/v1
+kind: Restore
+metadata:
+  name: dr-full-restore
+  namespace: velero
+spec:
+  backupName: daily-full-backup-latest
+  includedNamespaces:
+    - taskflow
+    - monitoring
+  restorePVs: true
+  preserveNodePorts: true
+  existingResourcePolicy: update
+  hooks:
+    resources:
+      - name: post-restore-db-check
+        includedNamespaces:
+          - taskflow
+        postHooks:
+          - exec:
+              container: backend
+              command:
+                - /bin/sh
+                - -c
+                - "python -c 'from app import db; db.engine.execute(\"SELECT 1\")' && echo 'DB OK'"
+              waitTimeout: 60s
+              execTimeout: 30s
+              onError: Fail

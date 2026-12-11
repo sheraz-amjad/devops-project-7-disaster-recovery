@@ -1,0 +1,46 @@
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: daily-full-backup
+  namespace: velero
+spec:
+  schedule: "0 2 * * *"
+  template:
+    includedNamespaces:
+      - taskflow
+      - monitoring
+    storageLocation: primary-s3
+    volumeSnapshotLocations:
+      - primary-ebs
+    ttl: 720h
+    includedResources:
+      - "*"
+    labelSelector:
+      matchExpressions:
+        - key: app
+          operator: Exists
+  useOwnerReferencesInBackup: false
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: hourly-critical-backup
+  namespace: velero
+spec:
+  schedule: "0 * * * *"
+  template:
+    includedNamespaces:
+      - taskflow
+    storageLocation: primary-s3
+    volumeSnapshotLocations:
+      - primary-ebs
+    ttl: 168h
+    includedResources:
+      - deployments
+      - services
+      - configmaps
+      - secrets
+      - persistentvolumeclaims
+    labelSelector:
+      matchLabels:
+        tier: critical
