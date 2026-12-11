@@ -42,7 +42,8 @@ jobs:
         run: pip install yamllint
 
       - name: Lint Velero configs
-        run: yamllint -d "{extends: relaxed}" velero/
+        run: |
+          yamllint -d "{extends: relaxed}" velero/
 
   security-scan:
     name: Security Scan
